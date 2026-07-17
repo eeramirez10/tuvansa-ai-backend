@@ -38,6 +38,8 @@ import { SemanticProductRepositoryImpl } from "../infrastructure/repositories/se
 import { ErpBranchProductLookupService } from "../infrastructure/http/erp-branch-product-lookup.service";
 import { AiProductsController } from "./ai-products/controller";
 import { AiProductsRoutes } from "./ai-products/routes";
+import { CatalogV2ProductSearchService } from "../infrastructure/http/catalog-v2-product-search.service";
+import { SearchSimilarProductsV2UseCase } from "../domain/use-cases/search-similar-products-v2.use-case";
 
 export class Server {
   private readonly app = express();
@@ -61,6 +63,9 @@ export class Server {
     const pineconeNamespace = envs.pineconeNamespace;
     const erpProductsBaseUrl = envs.erpProductsBaseUrl;
     const erpProductsTimeoutMs = envs.erpProductsTimeoutMs;
+    const catalogV2SearchUrl = envs.catalogV2SearchUrl;
+    const catalogV2SemanticSearchUrl = envs.catalogV2SemanticSearchUrl;
+    const catalogV2SearchTimeoutMs = envs.catalogV2SearchTimeoutMs;
 
     const detector = new DocumentTypeDetector();
     const xlsxReader = new XlsxTextReader();
@@ -151,7 +156,28 @@ export class Server {
       erpBranchProductLookupService,
       pineconeNamespace,
     );
-    const aiProductsController = new AiProductsController(searchSimilarProductsUseCase);
+    const catalogV2SearchService = new CatalogV2ProductSearchService(
+      catalogV2SearchUrl,
+      Number.isFinite(catalogV2SearchTimeoutMs) && catalogV2SearchTimeoutMs > 0
+        ? catalogV2SearchTimeoutMs
+        : 40000,
+    );
+    const searchSimilarProductsV2UseCase = new SearchSimilarProductsV2UseCase(catalogV2SearchService);
+    const catalogV2SemanticSearchService = new CatalogV2ProductSearchService(
+      catalogV2SemanticSearchUrl,
+      Number.isFinite(catalogV2SearchTimeoutMs) && catalogV2SearchTimeoutMs > 0
+        ? catalogV2SearchTimeoutMs
+        : 40000,
+    );
+    const searchSimilarProductsV2SemanticUseCase = new SearchSimilarProductsV2UseCase(
+      catalogV2SemanticSearchService,
+      "proscai-catalog-v2-semantic",
+    );
+    const aiProductsController = new AiProductsController(
+      searchSimilarProductsUseCase,
+      searchSimilarProductsV2UseCase,
+      searchSimilarProductsV2SemanticUseCase,
+    );
     const aiProductsRoutes = new AiProductsRoutes(aiProductsController);
 
     const controller = new QuoteExtractionController(useCase);

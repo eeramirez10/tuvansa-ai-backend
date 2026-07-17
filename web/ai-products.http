@@ -1,5 +1,27 @@
 @baseUrl = http://localhost:4500/api
 
+### Proscai catalog v2: pure embedding order without technical reranking
+POST {{baseUrl}}/ai/products/similar-v2/semantic
+Content-Type: application/json
+
+{
+  "query": "SEAMLESS PIPE A312 TP316/316L BE 6 IN S-10S",
+  "branchCode": "01",
+  "topK": 30,
+  "limit": 5
+}
+
+### Proscai catalog v2: hybrid technical reranking
+POST {{baseUrl}}/ai/products/similar-v2
+Content-Type: application/json
+
+{
+  "query": "SEAMLESS PIPE A312 TP316/316L BE 6 IN S-10S",
+  "branchCode": "01",
+  "topK": 30,
+  "limit": 5
+}
+
 ### Semantic search by customer description
 POST {{baseUrl}}/ai/products/similar
 Content-Type: application/json

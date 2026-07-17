@@ -20,6 +20,9 @@ export class Envs {
   public readonly pineconeNamespace?: string;
   public readonly erpProductsBaseUrl?: string;
   public readonly erpProductsTimeoutMs: number;
+  public readonly catalogV2SearchUrl: string;
+  public readonly catalogV2SemanticSearchUrl: string;
+  public readonly catalogV2SearchTimeoutMs: number;
 
   constructor() {
 
@@ -35,6 +38,13 @@ export class Envs {
     this.pineconeNamespace = get('PINECONE_NAMESPACE').asString() ?? undefined;
     this.erpProductsBaseUrl = get('ERP_PRODUCTS_BASE_URL').asString() ?? undefined;
     this.erpProductsTimeoutMs = get('ERP_PRODUCTS_TIMEOUT_MS').default('3500').asInt();
+    this.catalogV2SearchUrl = get('CATALOG_V2_SEARCH_URL')
+      .default('http://localhost:5500/api/vector-catalog/search')
+      .asString();
+    this.catalogV2SemanticSearchUrl = get('CATALOG_V2_SEMANTIC_SEARCH_URL')
+      .default('http://localhost:5500/api/vector-catalog/search/semantic')
+      .asString();
+    this.catalogV2SearchTimeoutMs = get('CATALOG_V2_SEARCH_TIMEOUT_MS').default('40000').asInt();
   }
 
 
