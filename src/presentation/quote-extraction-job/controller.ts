@@ -5,7 +5,7 @@ import { GetExtractionJobStatusUseCase } from "../../domain/use-cases/extraction
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { ProcessExtractionJobUseCase } from "../../domain/use-cases/extraction-job/process-extraction-job.use-case";
-import { ExtractionJobSource } from "../../domain/entities/extraction-job.entity";
+import { ExtractionJobPurpose, ExtractionJobSource } from "../../domain/entities/extraction-job.entity";
 import { CreateTextExtractionJobUseCase } from '../../domain/use-cases/extraction-job/create-text-extraction-job.use-case';
 
 
@@ -22,6 +22,21 @@ export class QuoteExtractionJobsController {
   ) { }
 
   public createJob = async (req: Request, res: Response): Promise<Response> => {
+    return this.createFileJob(req, res, ExtractionJobPurpose.QUOTE_REQUEST);
+  };
+
+  public createQuotedExcelJob = async (req: Request, res: Response): Promise<Response> => {
+    if (req.file && !/\.xlsx?$/i.test(req.file.originalname)) {
+      return res.status(400).json({ error: "La cotización importada debe ser un archivo XLSX o XLS." });
+    }
+    return this.createFileJob(req, res, ExtractionJobPurpose.QUOTED_EXCEL);
+  };
+
+  private createFileJob = async (
+    req: Request,
+    res: Response,
+    purpose: ExtractionJobPurpose,
+  ): Promise<Response> => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "Debes enviar un archivo en el campo 'file'." });
@@ -35,7 +50,7 @@ export class QuoteExtractionJobsController {
 
       await fs.writeFile(filePath, req.file.buffer);
 
-      const job = await this.createExtractionJobUseCase.execute(req.file.originalname, filePath);
+      const job = await this.createExtractionJobUseCase.execute(req.file.originalname, filePath, purpose);
 
       setImmediate(() => {
         void this.processExtractionJobUseCase.execute(job.id);

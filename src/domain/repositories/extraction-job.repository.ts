@@ -1,9 +1,9 @@
 import { ExtractionJobSource } from "../../generated/prisma/enums";
-import { ExtractionJob } from "../entities/extraction-job.entity";
+import { ExtractionJob, ExtractionJobPurpose } from "../entities/extraction-job.entity";
 
 
 export interface ExtractionJobRepository {
-  createQueued(fileName: string, filePath: string): Promise<ExtractionJob>;
+  createQueued(fileName: string, filePath: string, purpose?: ExtractionJobPurpose): Promise<ExtractionJob>;
   findById(id: string): Promise<ExtractionJob | null>;
   markProcessing(id: string, progress?: number): Promise<void>;
   updateProgress(id: string, progress: number): Promise<void>;

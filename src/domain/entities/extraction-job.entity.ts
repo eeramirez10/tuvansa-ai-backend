@@ -17,6 +17,11 @@ export enum ExtractionJobSource {
   FILE = "file"
 }
 
+export enum ExtractionJobPurpose {
+  QUOTE_REQUEST = "quote_request",
+  QUOTED_EXCEL = "quoted_excel",
+}
+
 export interface ExtractionJobPrimitives {
   id: string;
   file_name: string;
@@ -32,6 +37,7 @@ export interface ExtractionJobPrimitives {
   input_type: ExtractionJobInputType | null
   input_text: string | null
   source: ExtractionJobSource | null
+  purpose: ExtractionJobPurpose
 }
 
 interface ExtractionJobProps {
@@ -49,6 +55,7 @@ interface ExtractionJobProps {
   inputType: ExtractionJobInputType | null
   inputText: string | null
   source: ExtractionJobSource | null
+  purpose: ExtractionJobPurpose
 }
 
 export class ExtractionJob {
@@ -66,6 +73,7 @@ export class ExtractionJob {
   public readonly inputType: ExtractionJobInputType | null
   public readonly inputText: string | null
   public readonly source: ExtractionJobSource | null
+  public readonly purpose: ExtractionJobPurpose
 
   constructor(props: ExtractionJobProps) {
     this.id = props.id;
@@ -82,6 +90,7 @@ export class ExtractionJob {
     this.inputType = props.inputType ?? null
     this.inputText = props.inputText ?? null
     this.source = props.source ?? null
+    this.purpose = props.purpose ?? ExtractionJobPurpose.QUOTE_REQUEST
   }
 
   public getId(): string {
@@ -112,6 +121,7 @@ export class ExtractionJob {
       input_type: this.inputType ?? null,
       input_text: this.inputText ?? null,
       source: this.source ?? null,
+      purpose: this.purpose,
     };
   }
 

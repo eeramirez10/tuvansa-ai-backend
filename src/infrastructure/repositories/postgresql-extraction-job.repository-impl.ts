@@ -1,4 +1,4 @@
-import { ExtractionJob } from "../../domain/entities/extraction-job.entity";
+import { ExtractionJob, ExtractionJobPurpose } from "../../domain/entities/extraction-job.entity";
 import { ExtractionJobRepository } from "../../domain/repositories/extraction-job.repository";
 import { ExtractionJobDatasource } from '../../domain/datasources/extraction-job.datasource';
 import { ExtractionJobSource } from "../../generated/prisma/enums";
@@ -13,8 +13,8 @@ export class PostgresqlExtractionJobRepositoryimpl implements ExtractionJobRepos
     return this.datasource.createQueuedText(inputText, source)
   }
 
-  createQueued(fileName: string, filePath: string): Promise<ExtractionJob> {
-    return this.datasource.createQueued(fileName, filePath)
+  createQueued(fileName: string, filePath: string, purpose?: ExtractionJobPurpose): Promise<ExtractionJob> {
+    return this.datasource.createQueued(fileName, filePath, purpose)
   }
   findById(id: string): Promise<ExtractionJob | null> {
     return this.datasource.findById(id)

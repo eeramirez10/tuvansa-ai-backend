@@ -1,6 +1,6 @@
 import { ExtractionJobDatasource } from "../../domain/datasources/extraction-job.datasource";
-import { ExtractionJob, ExtractionJobInputType, ExtractionJobSource, ExtractionJobStatus } from "../../domain/entities/extraction-job.entity";
-import {   } from "../../generated/prisma/enums";
+import { ExtractionJob, ExtractionJobInputType, ExtractionJobPurpose, ExtractionJobSource, ExtractionJobStatus } from "../../domain/entities/extraction-job.entity";
+import { ExtractionJobPurpose as PrismaExtractionJobPurpose } from "../../generated/prisma/enums";
 
 import { prisma } from "../database/prisma-client";
 import { ExtractionJobMapper } from "../mappers/extraction-job/extraction-job.mapper";
@@ -26,13 +26,18 @@ export class PostgresqlExtractionJobDatasource implements ExtractionJobDatasourc
   }
 
 
-  async createQueued(fileName: string, filePath: string): Promise<ExtractionJob> {
+  async createQueued(
+    fileName: string,
+    filePath: string,
+    purpose = ExtractionJobPurpose.QUOTE_REQUEST,
+  ): Promise<ExtractionJob> {
     const row = await prisma.extractionJob.create({
       data: {
         fileName,
         filePath,
         status: ExtractionJobStatus.QUEUED,
         progress: 0,
+        purpose: purpose as PrismaExtractionJobPurpose,
       },
     });
 

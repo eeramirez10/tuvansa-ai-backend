@@ -32,6 +32,11 @@ enum ExtractionJobSource {
   file
 }
 
+enum ExtractionJobPurpose {
+  quote_request
+  quoted_excel
+}
+
 model ExtractionJob {
   id           String              @id @default(uuid())
   fileName     String              @map("file_name")
@@ -48,6 +53,7 @@ model ExtractionJob {
   inputType ExtractionJobInputType @default(file) @map("input_type")
   inputText String?   @db.Text @map("input_text")
   source ExtractionJobSource?    @default(file) @map("source")
+  purpose ExtractionJobPurpose   @default(quote_request)
 
   @@map("extraction_jobs")
 }

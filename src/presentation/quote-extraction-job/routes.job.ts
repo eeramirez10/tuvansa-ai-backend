@@ -17,6 +17,7 @@ export class QuoteExtractionJobsRoutes {
     });
 
     router.post("/extract/jobs", upload.single("file"), this.controller.createJob);
+    router.post("/extract/jobs/quoted-excel", upload.single("file"), this.controller.createQuotedExcelJob);
     router.get("/extract/jobs/:id/status", this.controller.getStatus);
     router.get("/extract/jobs/:id/result", this.controller.getResult);
     router.post("/extract/jobs/text", this.controller.createTextJob);

@@ -3,8 +3,9 @@ import path from "node:path";
 import { UploadQuoteFileDto } from "../../dtos/upload-quote-file.dto";
 import { ExtractionJobRepository } from "../../repositories/extraction-job.repository";
 import { ExtractQuoteItemsUseCase } from "../extract-quote-items.use-case";
-import { ExtractionJobInputType } from "../../entities/extraction-job.entity";
+import { ExtractionJobInputType, ExtractionJobPurpose } from "../../entities/extraction-job.entity";
 import { ExtractQuoteItemsFromTextUseCase } from "../extract-quote-items-from-text.use-case";
+import { ExtractQuotedExcelItemsUseCase } from "../extract-quoted-excel-items.use-case";
 
 
 export class ProcessExtractionJobUseCase {
@@ -12,6 +13,7 @@ export class ProcessExtractionJobUseCase {
     private readonly extractionJobRepository: ExtractionJobRepository,
     private readonly extractQuoteItemsUseCase: ExtractQuoteItemsUseCase,
     private readonly extractQuoteItemsFromTextUseCase: ExtractQuoteItemsFromTextUseCase,
+    private readonly extractQuotedExcelItemsUseCase: ExtractQuotedExcelItemsUseCase,
   ) { }
 
   public async execute(jobId: string): Promise<void> {
@@ -42,7 +44,9 @@ export class ProcessExtractionJobUseCase {
         mimetype: this.detectMimeType(job.fileName),
       });
 
-      const resultDto = await this.extractQuoteItemsUseCase.execute(fileDto);
+      const resultDto = job.purpose === ExtractionJobPurpose.QUOTED_EXCEL
+        ? await this.extractQuotedExcelItemsUseCase.execute(fileDto)
+        : await this.extractQuoteItemsUseCase.execute(fileDto);
       await this.extractionJobRepository.updateProgress(jobId, 90);
       await this.extractionJobRepository.markCompleted(jobId, resultDto.toJSON());
     } catch (error) {

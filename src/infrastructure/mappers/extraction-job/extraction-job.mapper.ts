@@ -1,4 +1,4 @@
-import { ExtractionJob, ExtractionJobStatus } from "../../../domain/entities/extraction-job.entity";
+import { ExtractionJob, ExtractionJobPurpose, ExtractionJobStatus } from "../../../domain/entities/extraction-job.entity";
 import { ExtractionJobInputType } from "../../../generated/prisma/enums";
 
 
@@ -22,6 +22,7 @@ export class ExtractionJobMapper {
       inputType: json.inputType ?? 'file' as ExtractionJobInputType,
       inputText: json.inputText ?? null,
       source: json.source ?? null,
+      purpose: json.purpose ?? ExtractionJobPurpose.QUOTE_REQUEST,
     })
   }
 }

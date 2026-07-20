@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { ExtractQuoteItemsUseCase } from "../domain/use-cases/extract-quote-items.use-case";
 import { OpenAiQuoteAiExtractorService } from "../infrastructure/ai/openai-quote-ai-extractor.service";
+import { OpenAiQuotedExcelExtractorService } from "../infrastructure/ai/openai-quoted-excel-extractor.service";
 import { DocumentTypeDetector } from "../infrastructure/files/document-type-detector";
 import { PdfDigitalReconciliationService } from "../infrastructure/files/pdf-digital-reconciliation.service";
 import { PdfDigitalTextReader } from "../infrastructure/files/pdf-digital-text-reader";
@@ -26,6 +27,7 @@ import { ProcessExtractionJobUseCase } from "../domain/use-cases/extraction-job/
 import { envs } from "../config/envs";
 import { CreateTextExtractionJobUseCase } from "../domain/use-cases/extraction-job/create-text-extraction-job.use-case";
 import { ExtractQuoteItemsFromTextUseCase } from "../domain/use-cases/extract-quote-items-from-text.use-case";
+import { ExtractQuotedExcelItemsUseCase } from "../domain/use-cases/extract-quoted-excel-items.use-case";
 import { QuoteExtractionJobsRoutes } from "./quote-extraction-job/routes.job";
 import { OpenAiMissingProductsNormalizerService } from "../infrastructure/ai/openai-missing-products-normalizer.service";
 import { NormalizeMissingProductsUseCase } from "../domain/use-cases/normalize-missing-products.use-case";
@@ -90,6 +92,7 @@ export class Server {
       quantityNormalizer,
       languageDetector,
     );
+    const quotedExcelAiExtractor = new OpenAiQuotedExcelExtractorService(openAiApiKey, openAiModel);
     const missingProductsNormalizer = new OpenAiMissingProductsNormalizerService(
       openAiApiKey,
       openAiModel,
@@ -98,6 +101,10 @@ export class Server {
     );
 
     const useCase = new ExtractQuoteItemsUseCase(documentExtractor, aiExtractor);
+    const extractQuotedExcelItemsUseCase = new ExtractQuotedExcelItemsUseCase(
+      documentExtractor,
+      quotedExcelAiExtractor,
+    );
     const extractQuoteItemsFromTextUseCase = new ExtractQuoteItemsFromTextUseCase(aiExtractor);
     const normalizeMissingProductsUseCase = new NormalizeMissingProductsUseCase(missingProductsNormalizer);
 
@@ -115,7 +122,8 @@ export class Server {
     const processExtractionJobUseCase = new ProcessExtractionJobUseCase(
       extractionJobRepository,
       useCase,
-      extractQuoteItemsFromTextUseCase
+      extractQuoteItemsFromTextUseCase,
+      extractQuotedExcelItemsUseCase,
     );
 
 
