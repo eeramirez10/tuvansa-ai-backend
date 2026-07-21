@@ -42,6 +42,10 @@ import { AiProductsController } from "./ai-products/controller";
 import { AiProductsRoutes } from "./ai-products/routes";
 import { CatalogV2ProductSearchService } from "../infrastructure/http/catalog-v2-product-search.service";
 import { SearchSimilarProductsV2UseCase } from "../domain/use-cases/search-similar-products-v2.use-case";
+import { OpenAiQuoteCatalogCodeSuggesterService } from "../infrastructure/ai/openai-quote-catalog-code-suggester.service";
+import { SuggestQuoteCatalogCodeUseCase } from "../domain/use-cases/suggest-quote-catalog-code.use-case";
+import { QuoteCatalogCodeController } from "./quote-catalog-code/controller";
+import { QuoteCatalogCodeRoutes } from "./quote-catalog-code/routes";
 
 export class Server {
   private readonly app = express();
@@ -187,6 +191,17 @@ export class Server {
       searchSimilarProductsV2SemanticUseCase,
     );
     const aiProductsRoutes = new AiProductsRoutes(aiProductsController);
+    const quoteCatalogCodeSuggester = new OpenAiQuoteCatalogCodeSuggesterService(
+      openAiApiKey,
+      openAiModel,
+    );
+    const suggestQuoteCatalogCodeUseCase = new SuggestQuoteCatalogCodeUseCase(
+      quoteCatalogCodeSuggester,
+    );
+    const quoteCatalogCodeController = new QuoteCatalogCodeController(
+      suggestQuoteCatalogCodeUseCase,
+    );
+    const quoteCatalogCodeRoutes = new QuoteCatalogCodeRoutes(quoteCatalogCodeController);
 
     const controller = new QuoteExtractionController(useCase);
     const quoteExtractionRoutes = new QuoteExtractionRoutes(controller);
@@ -195,6 +210,7 @@ export class Server {
       quoteExtractionJobsRoutes,
       missingProductsNormalizationRoutes,
       aiProductsRoutes,
+      quoteCatalogCodeRoutes,
     );
 
 
