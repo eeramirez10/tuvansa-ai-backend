@@ -9,6 +9,9 @@ const CATALOG_TYPES = new Set([
   "REJECTION_REASON",
   "CANCELLATION_REASON",
   "APPROVAL_RETURN_REASON",
+  "PURCHASE_BRAND",
+  "ORIGIN_RESTRICTION",
+  "DELIVERY_STATE",
 ]);
 
 export class SuggestQuoteCatalogCodeRequestDto {
