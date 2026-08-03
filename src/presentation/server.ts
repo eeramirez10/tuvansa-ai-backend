@@ -84,7 +84,9 @@ export class Server {
     const xlsxReader = new XlsxTextReader();
     const pdfReconciler = new PdfDigitalReconciliationService();
     const pdfReader = new PdfDigitalTextReader(pdfReconciler);
-    const pdfOcrReader = new PdfOcrTextReader(openAiApiKey, openAiOcrModel);
+    const pdfOcrReader = envs.pdfOcrEnabled
+      ? new PdfOcrTextReader(openAiApiKey, openAiOcrModel)
+      : undefined;
     const documentExtractor = new QuoteDocumentTextExtractorService(
       detector,
       xlsxReader,

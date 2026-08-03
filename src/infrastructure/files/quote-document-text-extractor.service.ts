@@ -39,16 +39,23 @@ export class QuoteDocumentTextExtractorService implements DocumentTextExtractorP
       textContent = pdfReadResult.textContent;
       extractionHints = pdfReadResult.extractionHints;
 
-      if (this.shouldUseOcrFallback(textContent) && this.pdfOcrReader) {
+      if (this.isMissingSearchableText(textContent)) {
+        if (!this.pdfOcrReader) {
+          throw new Error(
+            "Este PDF no contiene texto legible. Aplica OCR con Acrobat Pro y vuelve a subirlo.",
+          );
+        }
+
         try {
           const ocrText = await this.pdfOcrReader.read(file.getBuffer());
-          if (!this.shouldUseOcrFallback(ocrText)) {
-            textContent = ocrText;
-            extractionHints = null;
+          if (this.isMissingSearchableText(ocrText)) {
+            throw new Error("OCR no devolvio texto legible.");
           }
+          textContent = ocrText;
+          extractionHints = null;
         } catch {
           throw new Error(
-            "No se pudo extraer texto del PDF digital y el OCR fallo. Verifica que el archivo sea legible.",
+            "No se pudo extraer texto del PDF mediante OCR. Verifica que el archivo sea legible.",
           );
         }
       }
@@ -67,7 +74,7 @@ export class QuoteDocumentTextExtractorService implements DocumentTextExtractorP
     });
   }
 
-  private shouldUseOcrFallback(textContent: string): boolean {
+  private isMissingSearchableText(textContent: string): boolean {
     const compact = textContent.replace(/\s+/g, " ").trim();
     if (compact.length < 24) return true;
     const readableCharacters = compact.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
