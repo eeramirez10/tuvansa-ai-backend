@@ -46,6 +46,13 @@ import { OpenAiQuoteCatalogCodeSuggesterService } from "../infrastructure/ai/ope
 import { SuggestQuoteCatalogCodeUseCase } from "../domain/use-cases/suggest-quote-catalog-code.use-case";
 import { QuoteCatalogCodeController } from "./quote-catalog-code/controller";
 import { QuoteCatalogCodeRoutes } from "./quote-catalog-code/routes";
+import { OpenAiTechnicalDataSuggesterService } from "../infrastructure/ai/openai-technical-data-suggester.service";
+import { SuggestTechnicalDataUseCase } from "../domain/use-cases/suggest-technical-data.use-case";
+import { SuggestTechnicalDataBatchUseCase } from "../domain/use-cases/suggest-technical-data-batch.use-case";
+import { TechnicalDataController } from "./technical-data/controller";
+import { TechnicalDataRoutes } from "./technical-data/routes";
+import { OpenAiSupplierQuoteExtractorService } from "../infrastructure/ai/openai-supplier-quote-extractor.service";
+import { ExtractSupplierQuoteUseCase } from "../domain/use-cases/extract-supplier-quote.use-case";
 
 export class Server {
   private readonly app = express();
@@ -97,6 +104,7 @@ export class Server {
       languageDetector,
     );
     const quotedExcelAiExtractor = new OpenAiQuotedExcelExtractorService(openAiApiKey, openAiModel);
+    const supplierQuoteAiExtractor = new OpenAiSupplierQuoteExtractorService(openAiApiKey, openAiModel);
     const missingProductsNormalizer = new OpenAiMissingProductsNormalizerService(
       openAiApiKey,
       openAiModel,
@@ -110,6 +118,7 @@ export class Server {
       quotedExcelAiExtractor,
     );
     const extractQuoteItemsFromTextUseCase = new ExtractQuoteItemsFromTextUseCase(aiExtractor);
+    const extractSupplierQuoteUseCase = new ExtractSupplierQuoteUseCase(documentExtractor, supplierQuoteAiExtractor);
     const normalizeMissingProductsUseCase = new NormalizeMissingProductsUseCase(missingProductsNormalizer);
 
 
@@ -128,6 +137,7 @@ export class Server {
       useCase,
       extractQuoteItemsFromTextUseCase,
       extractQuotedExcelItemsUseCase,
+      extractSupplierQuoteUseCase,
     );
 
 
@@ -202,6 +212,11 @@ export class Server {
       suggestQuoteCatalogCodeUseCase,
     );
     const quoteCatalogCodeRoutes = new QuoteCatalogCodeRoutes(quoteCatalogCodeController);
+    const technicalDataSuggester = new OpenAiTechnicalDataSuggesterService(openAiApiKey, openAiModel);
+    const technicalDataUseCase = new SuggestTechnicalDataUseCase(technicalDataSuggester);
+    const technicalDataBatchUseCase = new SuggestTechnicalDataBatchUseCase(technicalDataSuggester);
+    const technicalDataController = new TechnicalDataController(technicalDataUseCase, technicalDataBatchUseCase);
+    const technicalDataRoutes = new TechnicalDataRoutes(technicalDataController);
 
     const controller = new QuoteExtractionController(useCase);
     const quoteExtractionRoutes = new QuoteExtractionRoutes(controller);
@@ -211,6 +226,7 @@ export class Server {
       missingProductsNormalizationRoutes,
       aiProductsRoutes,
       quoteCatalogCodeRoutes,
+      technicalDataRoutes,
     );
 
 

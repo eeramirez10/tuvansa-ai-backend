@@ -68,6 +68,10 @@ export class QuoteDocumentTextExtractorService implements DocumentTextExtractorP
   }
 
   private shouldUseOcrFallback(textContent: string): boolean {
-    return textContent.trim().length < 8;
+    const compact = textContent.replace(/\s+/g, " ").trim();
+    if (compact.length < 24) return true;
+    const readableCharacters = compact.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+    const readableRatio = readableCharacters / compact.length;
+    return readableRatio < 0.35 || compact.split(" ").filter(Boolean).length < 5;
   }
 }

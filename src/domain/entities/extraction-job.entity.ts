@@ -20,6 +20,7 @@ export enum ExtractionJobSource {
 export enum ExtractionJobPurpose {
   QUOTE_REQUEST = "quote_request",
   QUOTED_EXCEL = "quoted_excel",
+  SUPPLIER_QUOTE = "supplier_quote",
 }
 
 export interface ExtractionJobPrimitives {

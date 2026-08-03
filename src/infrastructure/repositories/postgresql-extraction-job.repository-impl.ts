@@ -19,7 +19,7 @@ export class PostgresqlExtractionJobRepositoryimpl implements ExtractionJobRepos
   findById(id: string): Promise<ExtractionJob | null> {
     return this.datasource.findById(id)
   }
-  markProcessing(id: string, progress?: number): Promise<void> {
+  markProcessing(id: string, progress?: number): Promise<boolean> {
     return this.datasource.markProcessing(id, progress)
   }
   updateProgress(id: string, progress: number): Promise<void> {
