@@ -6,6 +6,7 @@ import { ExtractQuoteItemsUseCase } from "../extract-quote-items.use-case";
 import { ExtractionJobInputType, ExtractionJobPurpose } from "../../entities/extraction-job.entity";
 import { ExtractQuoteItemsFromTextUseCase } from "../extract-quote-items-from-text.use-case";
 import { ExtractQuotedExcelItemsUseCase } from "../extract-quoted-excel-items.use-case";
+import { ExtractSupplierQuoteUseCase } from "../extract-supplier-quote.use-case";
 
 
 export class ProcessExtractionJobUseCase {
@@ -14,14 +15,17 @@ export class ProcessExtractionJobUseCase {
     private readonly extractQuoteItemsUseCase: ExtractQuoteItemsUseCase,
     private readonly extractQuoteItemsFromTextUseCase: ExtractQuoteItemsFromTextUseCase,
     private readonly extractQuotedExcelItemsUseCase: ExtractQuotedExcelItemsUseCase,
+    private readonly extractSupplierQuoteUseCase: ExtractSupplierQuoteUseCase,
   ) { }
 
   public async execute(jobId: string): Promise<void> {
     const job = await this.extractionJobRepository.findById(jobId);
     if (!job) return;
+    let claimed = false;
 
     try {
-      await this.extractionJobRepository.markProcessing(jobId, 10);
+      claimed = await this.extractionJobRepository.markProcessing(jobId, 10);
+      if (!claimed) return;
 
       if (job.inputType === ExtractionJobInputType.TEXT) {
         if (!job.inputText?.trim()) {
@@ -46,12 +50,21 @@ export class ProcessExtractionJobUseCase {
 
       const resultDto = job.purpose === ExtractionJobPurpose.QUOTED_EXCEL
         ? await this.extractQuotedExcelItemsUseCase.execute(fileDto)
-        : await this.extractQuoteItemsUseCase.execute(fileDto);
+        : job.purpose === ExtractionJobPurpose.SUPPLIER_QUOTE
+          ? await this.extractSupplierQuoteUseCase.execute(fileDto)
+          : await this.extractQuoteItemsUseCase.execute(fileDto);
       await this.extractionJobRepository.updateProgress(jobId, 90);
-      await this.extractionJobRepository.markCompleted(jobId, resultDto.toJSON());
+      await this.extractionJobRepository.markCompleted(
+        jobId,
+        "toJSON" in resultDto && typeof resultDto.toJSON === "function" ? resultDto.toJSON() : resultDto,
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Error no controlado.";
       await this.extractionJobRepository.markFailed(jobId, message);
+    } finally {
+      if (claimed && job.inputType === ExtractionJobInputType.FILE && job.filePath) {
+        await fs.unlink(job.filePath).catch(() => undefined);
+      }
     }
 
   }

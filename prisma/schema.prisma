@@ -35,6 +35,7 @@ enum ExtractionJobSource {
 enum ExtractionJobPurpose {
   quote_request
   quoted_excel
+  supplier_quote
 }
 
 model ExtractionJob {

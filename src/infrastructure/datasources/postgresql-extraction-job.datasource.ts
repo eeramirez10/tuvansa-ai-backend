@@ -48,9 +48,9 @@ export class PostgresqlExtractionJobDatasource implements ExtractionJobDatasourc
     const row = await prisma.extractionJob.findUnique({ where: { id } });
     return row ? ExtractionJobMapper.toEntity(row) : null;
   }
-  public async markProcessing(id: string, progress = 5): Promise<void> {
-    await prisma.extractionJob.update({
-      where: { id },
+  public async markProcessing(id: string, progress = 5): Promise<boolean> {
+    const result = await prisma.extractionJob.updateMany({
+      where: { id, status: ExtractionJobStatus.QUEUED },
       data: {
         status: ExtractionJobStatus.PROCESSING,
         progress: this.normalizeProgress(progress),
@@ -58,6 +58,7 @@ export class PostgresqlExtractionJobDatasource implements ExtractionJobDatasourc
         errorMessage: null,
       },
     });
+    return result.count === 1;
   }
   public async updateProgress(id: string, progress: number): Promise<void> {
     await prisma.extractionJob.update({

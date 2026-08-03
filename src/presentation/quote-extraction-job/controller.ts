@@ -32,6 +32,13 @@ export class QuoteExtractionJobsController {
     return this.createFileJob(req, res, ExtractionJobPurpose.QUOTED_EXCEL);
   };
 
+  public createSupplierQuoteJob = async (req: Request, res: Response): Promise<Response> => {
+    if (req.file && !/\.(pdf|xlsx?)$/i.test(req.file.originalname)) {
+      return res.status(400).json({ error: "La cotización del proveedor debe ser PDF, XLSX o XLS." });
+    }
+    return this.createFileJob(req, res, ExtractionJobPurpose.SUPPLIER_QUOTE);
+  };
+
   private createFileJob = async (
     req: Request,
     res: Response,
