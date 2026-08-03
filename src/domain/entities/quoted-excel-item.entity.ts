@@ -5,6 +5,7 @@ export interface QuotedExcelItemPrimitives {
   unidad: string | null;
   precio_vendedor: number | null;
   subtotal: number | null;
+  moneda: "MXN" | "USD" | null;
   tiempo_entrega: string | null;
   requiere_revision: boolean;
 }
@@ -16,6 +17,7 @@ interface QuotedExcelItemProps {
   unit: string | null;
   unitPrice: number | null;
   subtotal: number | null;
+  currency: "MXN" | "USD" | null;
   deliveryTime: string | null;
   requiresReview: boolean;
 }
@@ -35,6 +37,7 @@ export class QuotedExcelItem {
       unidad: this.props.unit?.trim() || null,
       precio_vendedor: this.props.unitPrice,
       subtotal: this.props.subtotal,
+      moneda: this.props.currency,
       tiempo_entrega: this.props.deliveryTime?.trim() || null,
       requiere_revision: this.props.requiresReview,
     };

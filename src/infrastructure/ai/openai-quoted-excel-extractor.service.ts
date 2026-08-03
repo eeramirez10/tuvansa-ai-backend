@@ -60,6 +60,7 @@ export class OpenAiQuotedExcelExtractorService implements QuotedExcelAiExtractor
       calculatedSubtotal !== null &&
       Math.abs(sourceSubtotal - calculatedSubtotal) > Math.max(0.05, calculatedSubtotal * 0.001);
     const unit = this.compact(raw.getUnit() ?? "") || null;
+    const currency = this.parseCurrency(raw.getCurrency());
     const deliveryTime = this.compact(raw.getDeliveryTime() ?? "") || null;
     const requiresReview =
       raw.getRequiresReview() ||
@@ -67,6 +68,7 @@ export class OpenAiQuotedExcelExtractorService implements QuotedExcelAiExtractor
       !unit ||
       unitPrice === null || unitPrice <= 0 ||
       subtotal === null || subtotal <= 0 ||
+      !currency ||
       !deliveryTime ||
       subtotalMismatch;
 
@@ -77,6 +79,7 @@ export class OpenAiQuotedExcelExtractorService implements QuotedExcelAiExtractor
       unit,
       unitPrice,
       subtotal,
+      currency,
       deliveryTime,
       requiresReview,
     });
@@ -110,6 +113,23 @@ export class OpenAiQuotedExcelExtractorService implements QuotedExcelAiExtractor
     return Number.isFinite(parsed) ? this.round4(parsed) : null;
   }
 
+  private parseCurrency(value: string | null): "MXN" | "USD" | null {
+    if (!value) return null;
+    const normalized = value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
+
+    if (normalized.includes("USD") || normalized.includes("DOLAR") || normalized.includes("DOLLAR")) {
+      return "USD";
+    }
+    if (normalized.includes("MXN") || normalized.includes("PESO") || normalized === "MN") {
+      return "MXN";
+    }
+    return null;
+  }
+
   private parseJson(content: string): unknown {
     const fenced = content.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const candidate = fenced?.[1]?.trim() ?? content.trim();
@@ -139,7 +159,7 @@ Extrae exclusivamente las filas de productos. Ignora por completo:
 - número de partida
 - encabezados y datos de Tuvansa
 - datos del cliente
-- folio, fecha, moneda, subtotal general, IVA y total general
+- folio, fecha, subtotal general, IVA y total general
 - notas, firmas y condiciones comerciales
 
 Para cada producto devuelve:
@@ -149,8 +169,9 @@ Para cada producto devuelve:
 - unidad: texto de la unidad
 - precio_vendedor: precio unitario, sin símbolo de moneda
 - subtotal: total de la fila, sin símbolo de moneda
+- moneda: moneda específica de la partida. Normaliza dólares/dólares americanos a USD y pesos/MXN/M.N. a MXN
 - tiempo_entrega: texto o null
-- requiere_revision: true si falta descripción, cantidad, unidad, precio, subtotal o entrega, o si el total no parece corresponder
+- requiere_revision: true si falta descripción, cantidad, unidad, precio, subtotal, moneda o entrega, o si el total no parece corresponder
 
 No inventes valores. Conserva el orden de las filas. No devuelvas filas de totales.
 
@@ -164,6 +185,7 @@ Salida exacta:
       "unidad": "string|null",
       "precio_vendedor": 0,
       "subtotal": 0,
+      "moneda": "MXN|USD|null",
       "tiempo_entrega": "string|null",
       "requiere_revision": false
     }

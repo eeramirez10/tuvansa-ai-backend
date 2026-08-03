@@ -5,6 +5,7 @@ interface QuotedExcelAiRawItemProps {
   unit: string | null;
   unitPrice: number | string | null;
   subtotal: number | string | null;
+  currency: string | null;
   deliveryTime: string | null;
   requiresReview: boolean;
 }
@@ -25,6 +26,7 @@ export class QuotedExcelAiRawItemDto {
       unit: typeof row.unidad === "string" ? row.unidad : null,
       unitPrice: QuotedExcelAiRawItemDto.numberLike(row.precio_vendedor),
       subtotal: QuotedExcelAiRawItemDto.numberLike(row.subtotal),
+      currency: typeof row.moneda === "string" ? row.moneda : null,
       deliveryTime: typeof row.tiempo_entrega === "string" ? row.tiempo_entrega : null,
       requiresReview: row.requiere_revision === true,
     });
@@ -40,6 +42,7 @@ export class QuotedExcelAiRawItemDto {
   public getUnit() { return this.props.unit; }
   public getUnitPrice() { return this.props.unitPrice; }
   public getSubtotal() { return this.props.subtotal; }
+  public getCurrency() { return this.props.currency; }
   public getDeliveryTime() { return this.props.deliveryTime; }
   public getRequiresReview() { return this.props.requiresReview; }
 }
